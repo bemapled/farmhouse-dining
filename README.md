@@ -1,106 +1,110 @@
-# 农家乐订餐管理系统 — IDEA 运行指南
+# 🏡 农家乐订餐管理系统
 
-> 后端：SpringBoot 3.2 + 前端：Vue 3
+> 一个面向农家乐场景的全栈订餐管理系统：顾客在线点餐、员工接单备餐、管理员统管菜品与经营数据。
+
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6db33f?logo=springboot&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-dc382d?logo=redis&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ---
 
-## 📁 项目解压后的结构
+## ✨ 项目简介
+
+**农家乐订餐管理系统** 为农家乐餐厅提供完整的线上点餐闭环：
+
+- **顾客**：浏览菜品 → 加入点餐清单 → 填写就餐信息提交预订 → 在"我的订单"中确认/取消订单 → 实时跟进订单状态（待确认 → 已确认 → 制作中 → 已完成）
+- **员工**：在"订单处理"中接单确认、开始制作、完成出餐，厨房视图展示进行中的订单队列
+- **管理员**：菜品增删改查、分类管理、订单处理、经营数据统计（营收趋势 / 菜品销量排行）
+
+## 📸 页面一览
+
+| 角色 | 核心页面 |
+|------|---------|
+| 通用 | 首页（轮播招牌菜 / 时令推荐）、菜品菜单（搜索 / 分类 / 排序 / 结算） |
+| 顾客 | 我的订单（各状态页签 + 订单详情）、订单确认 / 取消 |
+| 员工 | 订单处理（列表视图 + 厨房视图） |
+| 管理员 | 菜品管理、分类管理、数据统计（看板 + 营收趋势 + 销量排行） |
+
+## 🛠️ 技术栈
+
+| 层次 | 技术 |
+|------|------|
+| 前端 | Vue 3 (Options API) · Vite 5 · Vue Router · Axios |
+| 后端 | Spring Boot 3.2 · MyBatis-Plus · Spring Data Redis · JWT (jjwt) |
+| 存储 | MySQL 8（业务数据）· Redis 7（购物车缓存） |
+| 部署 | Nginx · Docker Compose · systemd |
+
+## 🏗️ 项目结构
 
 ```
 farmhouse-dining/
-├── backend/          ← IDEA 用 Maven 打开这个目录
+├── backend/                # Spring Boot 后端
 │   ├── pom.xml
-│   └── src/...
-├── frontend/         ← IDEA 终端里 npm 启动
-│   ├── package.json
-│   └── src/...
-└── README.md         ← 就这个文件
+│   └── src/main/java/com/farmhouse/
+│       ├── controller/     # 接口层（用户/菜品/分类/订单/购物车/统计/厨房）
+│       ├── service/        # 业务层
+│       ├── mapper/         # MyBatis-Plus 数据访问
+│       ├── entity/         # 实体
+│       ├── config/         # 拦截器 / Jackson / Redis / 全局异常
+│       └── dto/            # 通用返回结构
+├── frontend/               # Vue 3 前端
+│   ├── src/views/          # 页面（customer / staff / admin）
+│   ├── src/router/         # 路由（含角色权限控制）
+│   └── src/api/            # Axios 封装
+├── deploy/                 # 在线部署包（Docker Compose / systemd / Nginx）
+└── README.md
 ```
 
----
+## 🚀 快速开始（本地开发）
 
-## 🚀 第一步：初始化数据库
+### 前置要求
 
-打开你的 MySQL（Navicat / DataGrip / 命令行都行），运行 SQL 文件：
+- JDK 17+ · Maven 3.6+ · Node.js 18+ · MySQL 8 · Redis 5+
+
+### 第 1 步：初始化数据库
+
+用 MySQL 客户端执行：
 
 ```
 backend/src/main/resources/farmhouse_dining.sql
 ```
 
-它会自动创建数据库 `farmhouse_dining`、6 张表、以及 3 个测试账号。
+自动创建数据库 `farmhouse_dining`、全部数据表、种子菜品数据和 3 个测试账号。
 
----
+### 第 2 步：配置数据库密码（已脱敏）
 
-## 🚀 第二步：配置数据库密码
-
-**仓库中的配置已脱敏**（不含任何真实密码），敏感值通过两种方式注入：
-
-**方式 A（本地开发，默认）**：新建 `backend/src/main/resources/application-local.yml`（该文件已被 `.gitignore` 排除，不会提交），内容参考：
+仓库配置**不含任何真实密码**，本地开发请新建 `backend/src/main/resources/application-local.yml`（已被 .gitignore 排除，不会提交）：
 
 ```yaml
 spring:
   datasource:
     password: 你的MySQL密码
-  data:
-    redis:
-      password:            # Redis 无密码则留空
 jwt:
   secret: 随便一串不少于32位的字符
 ```
 
-启动时默认激活 `local` profile（`spring.profiles.default: local`），自动读取该文件。
+启动时默认激活 `local` profile 自动读取该文件。服务器部署则改用环境变量（见下方"在线部署"）。
 
-**方式 B（服务器部署 / 命令行）**：设置环境变量即可，无需改任何代码：
+### 第 3 步：启动后端
+
+1. IDEA 打开 `backend` 目录（Maven 项目）
+2. 运行 `com.farmhouse.FarmhouseApplication`
+3. 控制台出现 `Started FarmhouseApplication` 即成功（端口 8080）
+
+### 第 4 步：启动前端
 
 ```bash
-export DB_HOST=localhost        # 数据库地址
-export DB_PORT=3306             # 数据库端口
-export DB_USERNAME=root         # 数据库用户名
-export DB_PASSWORD=你的密码      # 数据库密码
-export REDIS_HOST=localhost
-export REDIS_PASSWORD=          # Redis 密码
-export JWT_SECRET=一串随机的长字符串   # JWT 签名密钥
+cd frontend
+npm install          # 首次
+npm run dev          # http://localhost:5173
 ```
 
-如果你本机**没有装 Redis**，把 `CartServiceImpl.java` 里的 Redis 改成用数据库存储也行（后面有说明）。
+### 第 5 步：访问与测试账号
 
----
-
-## 🚀 第三步：IDEA 打开后端
-
-1. 打开 IDEA → **File → Open**
-2. 选择 `farmhouse-dining/backend` 文件夹（注意是 backend，不是 farmhouse-dining 根目录）
-3. IDEA 会自动识别为 Maven 项目，等右下角进度条跑完
-4. 找到 `FarmhouseApplication.java`（src → main → java → com → farmhouse → FarmhouseApplication）
-5. 右键 → **Run 'FarmhouseApplication'**
-6. 看到控制台输出 `农家乐订餐管理系统启动成功！` 就 OK 了
-
----
-
-## 🚀 第四步：IDEA 启动前端
-
-1. 在 IDEA 底部打开 **Terminal** 标签页
-2. 进入前端目录：
-   ```
-   cd frontend
-   ```
-3. 安装依赖（只需第一次）：
-   ```
-   npm install
-   ```
-4. 启动：
-   ```
-   npm run dev
-   ```
-5. 看到 `http://localhost:5173` 就 OK 了
-
-**或者**你也可以在 IDEA 外单独开一个终端 / cmd 窗口，进入 `frontend` 目录执行同样操作。
-
----
-
-## 🚀 第五步：打开浏览器测试
-
-浏览器访问：**http://localhost:5173**
+浏览器打开 **http://localhost:5173**
 
 | 角色 | 手机号 | 密码 |
 |------|--------|------|
@@ -108,92 +112,30 @@ export JWT_SECRET=一串随机的长字符串   # JWT 签名密钥
 | 员工 | 13800000002 | 123456 |
 | 顾客 | 13800000003 | 123456 |
 
----
+## 🌐 在线部署
 
-## ⚠️ 常见问题
+- **前端演示**（GitHub Pages）：https://bemapled.github.io/farmhouse-dining/
+- **完整部署指南**：见 [`deploy/README.md`](deploy/README.md)，支持两种方式：
+  - **Docker Compose 一键部署**（推荐）：MySQL + Redis + 后端 + Nginx 一条命令拉起
+  - **systemd + Nginx 传统部署**：`deploy.sh` 一键脚本 + 服务单元 + 反向代理配置
 
-### 1. 本机没有安装 Redis？
+后端环境变量：`DB_HOST` / `DB_PORT` / `DB_USERNAME` / `DB_PASSWORD` / `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` / `JWT_SECRET` / `SERVER_PORT`
 
-两招解决：
+## ⚙️ 核心业务流程
 
-**方法 A（推荐）：装一个**
-
-https://github.com/tporadowski/redis/releases 下载 Redis-x64-5.0.14.1.msi，双击安装，一路下一步。
-
-**方法 B：不用 Redis，购物车存数据库**
-
-把 `backend/pom.xml` 里的 Redis 依赖删掉：
-
-```xml
-<!-- 删除这一段 -->
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-redis</artifactId>
-</dependency>
+```
+顾客选菜加购 → 填写就餐信息提交 → 订单【待确认】→ 顾客确认 → 【已确认】
+                                                        → 员工开始制作 → 【制作中】
+                                                        → 员工完成出餐 → 【已完成】
+             →（顾客可取消，原因选项化）→【已取消】
 ```
 
-然后把 `CartServiceImpl.java` 和 `RedisConfig.java` 删掉，购物车改用数据库表存储。
+## 📝 常见问题
 
-### 2. 端口被占用了？
+1. **加购物车报"无法连接 Redis"** → 确认 Redis 已启动，本地无 Redis 可在 `deploy/README.md` 中看安装方式
+2. **后端启动报 Access denied** → 检查 application-local.yml 中 MySQL 密码
+3. **端口占用** → 改 `application.yml` 的 `server.port` 和 `frontend/vite.config.js` 的 `server.port`
 
-如果 8080 或 5173 端口被占，改 `application.yml` 里的 `server.port` 和 `vite.config.js` 里的 `server.port`。
+## 📄 License
 
-### 3. 后端启动报"Access denied for user"？
-
-检查 `application.yml` 里的 MySQL 用户名和密码是否正确。
-
-### 4. 前端启动报"npm 不是内部命令"？
-
-你还没装 Node.js，去 https://nodejs.org 下载 LTS 版本，安装后重启 IDEA。
-
----
-
-## 🌐 在线部署指南
-
-想让别人通过网址直接访问，需要把**前端**（静态文件）和**后端**（Java 服务 + MySQL + Redis）都部署到服务器上。
-
-### 1. 前端构建
-
-```bash
-cd frontend
-npm install
-npm run build        # 产物在 frontend/dist/
-```
-
-把 `dist/` 目录交给 Nginx / GitHub Pages / 任意静态托管即可。
-
-### 2. 后端打包
-
-```bash
-cd backend
-mvn clean package -DskipTests    # 产物在 backend/target/farmhouse-dining-1.0.0.jar
-```
-
-### 3. 服务器上部署（以 Linux + Nginx 为例）
-
-```bash
-# 安装 MySQL、Redis、Java 17 后：
-# ① 导入数据库
-mysql -uroot -p < farmhouse_dining.sql
-
-# ② 设置环境变量并启动后端
-export DB_PASSWORD=你的密码
-export JWT_SECRET=一串随机的长字符串
-nohup java -jar farmhouse-dining-1.0.0.jar --server.port=8080 &
-
-# ③ Nginx 反向代理：静态文件 + /api 转发到 8080
-server {
-    listen 80;
-    server_name your-domain.com;
-
-    root /var/www/farmhouse/dist;      # 前端构建产物
-    index index.html;
-
-    location /api/ {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-    location /images/ { proxy_pass http://127.0.0.1:8080; }   # 图片若由后端提供
-}
-```
+MIT License
