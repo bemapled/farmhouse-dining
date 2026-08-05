@@ -31,21 +31,35 @@ backend/src/main/resources/farmhouse_dining.sql
 
 ---
 
-## 🚀 第二步：修改数据库密码
+## 🚀 第二步：配置数据库密码
 
-打开 `backend/src/main/resources/application.yml`，修改这两处：
+**仓库中的配置已脱敏**（不含任何真实密码），敏感值通过两种方式注入：
+
+**方式 A（本地开发，默认）**：新建 `backend/src/main/resources/application-local.yml`（该文件已被 `.gitignore` 排除，不会提交），内容参考：
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/farmhouse_dining?...  # 保持不动
-    username: root                    # 改成你的 MySQL 用户名
-    password: your_password_here      # 改成你的 MySQL 密码 ← 就改这个
-
+    password: 你的MySQL密码
   data:
     redis:
-      host: localhost                 # Redis 地址，本地装了就不用改
-      password:                       # Redis 密码，没设密码就留空
+      password:            # Redis 无密码则留空
+jwt:
+  secret: 随便一串不少于32位的字符
+```
+
+启动时默认激活 `local` profile（`spring.profiles.default: local`），自动读取该文件。
+
+**方式 B（服务器部署 / 命令行）**：设置环境变量即可，无需改任何代码：
+
+```bash
+export DB_HOST=localhost        # 数据库地址
+export DB_PORT=3306             # 数据库端口
+export DB_USERNAME=root         # 数据库用户名
+export DB_PASSWORD=你的密码      # 数据库密码
+export REDIS_HOST=localhost
+export REDIS_PASSWORD=          # Redis 密码
+export JWT_SECRET=一串随机的长字符串   # JWT 签名密钥
 ```
 
 如果你本机**没有装 Redis**，把 `CartServiceImpl.java` 里的 Redis 改成用数据库存储也行（后面有说明）。
@@ -131,3 +145,55 @@ https://github.com/tporadowski/redis/releases 下载 Redis-x64-5.0.14.1.msi，�
 ### 4. 前端启动报"npm 不是内部命令"？
 
 你还没装 Node.js，去 https://nodejs.org 下载 LTS 版本，安装后重启 IDEA。
+
+---
+
+## 🌐 在线部署指南
+
+想让别人通过网址直接访问，需要把**前端**（静态文件）和**后端**（Java 服务 + MySQL + Redis）都部署到服务器上。
+
+### 1. 前端构建
+
+```bash
+cd frontend
+npm install
+npm run build        # 产物在 frontend/dist/
+```
+
+把 `dist/` 目录交给 Nginx / GitHub Pages / 任意静态托管即可。
+
+### 2. 后端打包
+
+```bash
+cd backend
+mvn clean package -DskipTests    # 产物在 backend/target/farmhouse-dining-1.0.0.jar
+```
+
+### 3. 服务器上部署（以 Linux + Nginx 为例）
+
+```bash
+# 安装 MySQL、Redis、Java 17 后：
+# ① 导入数据库
+mysql -uroot -p < farmhouse_dining.sql
+
+# ② 设置环境变量并启动后端
+export DB_PASSWORD=你的密码
+export JWT_SECRET=一串随机的长字符串
+nohup java -jar farmhouse-dining-1.0.0.jar --server.port=8080 &
+
+# ③ Nginx 反向代理：静态文件 + /api 转发到 8080
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    root /var/www/farmhouse/dist;      # 前端构建产物
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    location /images/ { proxy_pass http://127.0.0.1:8080; }   # 图片若由后端提供
+}
+```

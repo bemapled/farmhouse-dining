@@ -1,32 +1,32 @@
 # ============================================================
-# application.yml — SpringBoot 核心配置文件
+# application.yml — SpringBoot 核心配置文件（仓库公开版，已脱敏）
 # ============================================================
-# 配置项说明：
-#   1. server.port — 服务端口号
-#   2. spring.datasource — MySQL 数据库连接（请修改为你的实际配置）
-#   3. spring.data.redis — Redis 连接配置（请修改为你的实际配置）
-#   4. spring.servlet.multipart — 文件上传限制
-#   5. mybatis-plus — MyBatis-Plus 全局配置
-#   6. jwt — 自定义 JWT 配置
+# 说明：
+#   1. 所有敏感值（数据库密码、JWT 密钥等）通过环境变量注入，仓库中不含真实凭据
+#   2. 本地开发：默认激活 local profile，真实值在 application-local.yml
+#      （该文件已被 .gitignore 排除，不会提交到仓库）
+#   3. 生产部署：设置环境变量 DB_HOST/DB_PORT/DB_USERNAME/DB_PASSWORD/
+#      REDIS_HOST/REDIS_PASSWORD/JWT_SECRET 即可，无需修改任何代码
 # ============================================================
-
-server:
-  port: 8080
 
 spring:
+  # 未显式指定 profile 时默认使用 local（本地开发配置）
+  profiles:
+    default: local
+
   # --- MySQL 数据库配置 ---
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/farmhouse_dining?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/farmhouse_dining?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
 
   # --- Redis 配置（购物车缓存）---
   data:
     redis:
-      host: localhost
-      port: 6379
-      password:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       database: 0
       timeout: 3000ms
 
@@ -35,6 +35,9 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
+
+server:
+  port: ${SERVER_PORT:8080}
 
 # --- MyBatis-Plus 配置 ---
 mybatis-plus:
@@ -58,5 +61,5 @@ upload:
 
 # --- JWT 配置 ---
 jwt:
-  secret: farmhouse-dining-system-secret-key-2026-must-be-at-least-256-bits-long
+  secret: ${JWT_SECRET:}
   expiration: 86400000     # Token 有效期：24小时（毫秒）

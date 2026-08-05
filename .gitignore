@@ -28,3 +28,6 @@ logs/
 # ===== 敏感配置备份 =====
 .env
 *.env.local
+# 本地专属配置（含真实数据库密码/JWT密钥），严禁提交
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-*.local.yml
