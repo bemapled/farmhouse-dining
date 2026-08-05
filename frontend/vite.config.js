@@ -15,6 +15,8 @@ import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
   plugins: [vue()],
+  // 资源路径使用相对路径，方便部署到 GitHub Pages / Nginx 子路径
+  base: './',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

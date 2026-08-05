@@ -1,0 +1,36 @@
+# ============================================================
+# farmhouse.service — 农家乐后端 systemd 服务单元（Linux）
+# ============================================================
+# 用法：
+#   1. 把 farmhouse-dining-1.0.0.jar 放到 /opt/farmhouse/
+#   2. sudo cp farmhouse.service /etc/systemd/system/
+#   3. sudo systemctl daemon-reload
+#   4. 在 /etc/farmhouse.env 里配置环境变量（见 README.md）
+#   5. sudo systemctl enable --now farmhouse
+# ============================================================
+
+[Unit]
+Description=Farmhouse Dining Backend (Spring Boot)
+After=network.target mysql.service redis-server.service
+Wants=mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=farmhouse
+Group=farmhouse
+WorkingDirectory=/opt/farmhouse
+# 从环境变量文件读取数据库密码等敏感配置（文件权限建议 600）
+EnvironmentFile=/etc/farmhouse.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /opt/farmhouse/farmhouse-dining-1.0.0.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+# 安全加固
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
