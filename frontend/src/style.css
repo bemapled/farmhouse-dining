@@ -1,0 +1,251 @@
+/* ============================================================
+ * style.css — 农家乐订餐管理系统 全局样式表
+ *
+ * 包含以下内容：
+ * 1. CSS 重置（Reset）：统一各浏览器的默认样式
+ * 2. CSS 自定义属性（变量）：统一管理主题色、文字色等
+ * 3. 全局排版基础样式
+ * 4. 工具类（Utility Classes）：布局、按钮、卡片、表单、表格等
+ * 5. 响应式断点：适配移动端设备
+ * ============================================================ */
+
+/* ==================== 1. CSS 重置（Reset） ==================== */
+/* 清除所有元素的默认内外边距，统一盒模型为 border-box */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ==================== 2. CSS 自定义属性（变量） ==================== */
+:root {
+  /* 主题色 — 农家绿，贴合田园/自然风格 */
+  --primary: #4CAF50;
+  /* 页面背景色 — 浅灰色 */
+  --bg: #f5f5f5;
+  /* 纯白色，用于卡片、导航栏等 */
+  --white: #ffffff;
+  /* 主要文字颜色 — 深灰色 */
+  --text: #333333;
+  /* 次要文字颜色 — 中灰色，用于提示、说明文字 */
+  --text-light: #666666;
+  /* 边框颜色 — 浅灰色 */
+  --border: #dddddd;
+  /* 危险/删除操作颜色 — 红色 */
+  --danger: #f44336;
+  /* 警告/提醒颜色 — 橙色 */
+  --warning: #ff9800;
+}
+
+/* ==================== 3. 全局排版基础样式 ==================== */
+body {
+  /* 字体栈：优先使用系统原生字体，其次 PingFang SC（Mac 中文），
+     再次 Microsoft YaHei（Windows 中文） */
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 全局文字颜色 */
+  color: var(--text);
+  /* 全局背景颜色 */
+  background-color: var(--bg);
+  /* 行高，提升可读性 */
+  line-height: 1.6;
+  /* 抗锯齿渲染，让字体在 Mac 上更清晰 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==================== 4. 工具类（Utility Classes） ==================== */
+
+/* ---------- 布局容器 ---------- */
+/* .container — 内容居中容器，限制最大宽度并自动水平居中 */
+.container {
+  max-width: 1200px;     /* 最大宽度 1200px */
+  margin: 0 auto;        /* 水平居中 */
+  padding: 20px;         /* 内边距 */
+}
+
+/* ---------- 按钮 ---------- */
+/* .btn — 按钮基础样式，所有按钮共享 */
+.btn {
+  display: inline-block; /* 行内块级元素，可设置宽高且不独占一行 */
+  padding: 10px 24px;    /* 上下 10px，左右 24px 内边距 */
+  border-radius: 6px;    /* 圆角 */
+  cursor: pointer;       /* 鼠标悬停时显示手型 */
+  border: none;          /* 去掉默认边框 */
+  font-size: 14px;       /* 字号 */
+  transition: opacity 0.2s ease; /* 透明度过渡动画 */
+}
+
+/* 鼠标悬停时略微降低透明度，提供视觉反馈 */
+.btn:hover {
+  opacity: 0.85;
+}
+
+/* .btn-primary — 主要按钮（绿色背景 + 白色文字） */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+/* .btn-danger — 危险操作按钮（红色背景 + 白色文字） */
+.btn-danger {
+  background-color: var(--danger);
+  color: var(--white);
+}
+
+/* .btn-sm — 小型按钮，缩小内边距和字号 */
+.btn-sm {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+/* .btn-block — 块级按钮，占满整行宽度 */
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- 卡片 ---------- */
+/* .card — 通用卡片容器，白色背景、圆角、阴影 */
+.card {
+  background-color: var(--white);      /* 白色背景 */
+  border-radius: 8px;                  /* 圆角 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* 轻微阴影，增加层次感 */
+  padding: 20px;                       /* 内边距 */
+  margin-bottom: 16px;                 /* 底部外边距，与下一张卡片保持间距 */
+}
+
+/* ---------- 表单 ---------- */
+/* .form-group — 表单项容器，底部留间距 */
+.form-group {
+  margin-bottom: 16px;
+}
+
+/* .form-group 内的 label 样式 */
+.form-group label {
+  display: block;            /* 块级元素，独占一行 */
+  margin-bottom: 6px;        /* 与输入框的间距 */
+  font-weight: 500;          /* 字重 500，比正文稍粗 */
+  color: var(--text-light);  /* 使用次要文字颜色 */
+}
+
+/* .form-group 内的输入框、下拉框、文本域共用样式 */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;                      /* 占满容器宽度 */
+  padding: 10px 12px;               /* 内边距 */
+  border: 1px solid var(--border);  /* 边框 */
+  border-radius: 6px;               /* 圆角 */
+  font-size: 14px;                  /* 字号 */
+  outline: none;                    /* 去掉默认聚焦轮廓线 */
+  transition: border-color 0.3s ease; /* 边框颜色过渡动画 */
+}
+
+/* 输入框、下拉框、文本域获得焦点时，边框变为主题色 */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary);
+}
+
+/* ---------- 表格 ---------- */
+/* .table — 通用数据表格样式 */
+.table {
+  width: 100%;                  /* 占满容器宽度 */
+  border-collapse: collapse;    /* 合并单元格边框，使表格更紧凑 */
+}
+
+/* 表头单元格样式 */
+.table th {
+  background-color: #fafafa;    /* 浅灰色背景，与表体区分 */
+  padding: 12px;                /* 内边距 */
+  text-align: left;             /* 文字左对齐 */
+  font-weight: 600;             /* 略粗，突出表头 */
+}
+
+/* 表体单元格样式 */
+.table td {
+  padding: 12px;                          /* 内边距 */
+  border-bottom: 1px solid var(--border); /* 底部分隔线 */
+}
+
+/* ---------- 徽章 ---------- */
+/* .badge — 小型标记/标签，用于显示状态 */
+.badge {
+  display: inline-block;   /* 行内块级 */
+  padding: 2px 8px;        /* 小内边距 */
+  border-radius: 4px;      /* 小圆角 */
+  font-size: 12px;         /* 小字号 */
+}
+
+/* .badge-success — 成功/已完成状态，绿色背景 */
+.badge-success {
+  background-color: #e8f5e9;
+  color: var(--primary);
+}
+
+/* .badge-warning — 警告/处理中状态，橙色背景 */
+.badge-warning {
+  background-color: #fff3e0;
+  color: var(--warning);
+}
+
+/* .badge-danger — 危险/已取消状态，红色背景 */
+.badge-danger {
+  background-color: #ffebee;
+  color: var(--danger);
+}
+
+/* .badge-info — 信息/通用状态，蓝色背景 */
+.badge-info {
+  background-color: #e3f2fd;
+  color: #2196f3;
+}
+
+/* ---------- 页面标题区 ---------- */
+/* .page-header — 页面顶部标题栏，左右分布 */
+.page-header {
+  display: flex;                  /* 弹性布局 */
+  justify-content: space-between; /* 两端对齐：标题在左，操作按钮在右 */
+  align-items: center;            /* 垂直居中 */
+  margin-bottom: 20px;            /* 与下方内容的间距 */
+}
+
+/* ---------- 空状态占位 ---------- */
+/* .empty-state — 无数据时的空状态提示 */
+.empty-state {
+  text-align: center;       /* 文字居中 */
+  padding: 60px 0;          /* 上下留白，视觉上居中 */
+  color: var(--text-light); /* 次要文字色 */
+}
+
+/* ---------- 加载中状态 ---------- */
+/* .loading — 数据加载中的提示 */
+.loading {
+  text-align: center;       /* 文字居中 */
+  padding: 40px 0;          /* 上下留白 */
+  color: var(--text-light); /* 次要文字色 */
+}
+
+/* ==================== 5. 响应式断点 ==================== */
+/* 屏幕宽度小于等于 768px 时（手机/平板竖屏） */
+@media (max-width: 768px) {
+  /* 缩小容器的内边距，充分利用移动端屏幕空间 */
+  .container {
+    padding: 12px;
+  }
+
+  /* 按钮在移动端适当缩小 */
+  .btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  /* 表格在小屏幕上允许水平滚动，而非挤压列宽 */
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+}

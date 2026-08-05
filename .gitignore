@@ -1,0 +1,30 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+frontend/dist/
+frontend/dist-*/
+backend/target/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+
+# ===== 日志与临时文件 =====
+*.log
+*.tmp
+*.lst
+logs/
+*.pid
+
+# ===== 工作区本地数据（Agent 记忆等） =====
+.workbuddy/
+
+# ===== 敏感配置备份 =====
+.env
+*.env.local

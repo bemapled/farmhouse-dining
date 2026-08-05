@@ -1,0 +1,62 @@
+# ============================================================
+# application.yml — SpringBoot 核心配置文件
+# ============================================================
+# 配置项说明：
+#   1. server.port — 服务端口号
+#   2. spring.datasource — MySQL 数据库连接（请修改为你的实际配置）
+#   3. spring.data.redis — Redis 连接配置（请修改为你的实际配置）
+#   4. spring.servlet.multipart — 文件上传限制
+#   5. mybatis-plus — MyBatis-Plus 全局配置
+#   6. jwt — 自定义 JWT 配置
+# ============================================================
+
+server:
+  port: 8080
+
+spring:
+  # --- MySQL 数据库配置 ---
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/farmhouse_dining?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+
+  # --- Redis 配置（购物车缓存）---
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 3000ms
+
+  # --- 文件上传限制 ---
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+# --- MyBatis-Plus 配置 ---
+mybatis-plus:
+  # 驼峰命名自动映射（数据库下划线 → Java 驼峰）
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开发环境打印 SQL
+  # 实体类所在包
+  type-aliases-package: com.farmhouse.entity
+  # 全局逻辑删除配置
+  global-config:
+    db-config:
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# --- 文件上传路径 ---
+upload:
+  path: ./uploads          # 上传文件存储目录（相对于项目根目录）
+  url-prefix: /upload      # 访问 URL 前缀
+
+# --- JWT 配置 ---
+jwt:
+  secret: farmhouse-dining-system-secret-key-2026-must-be-at-least-256-bits-long
+  expiration: 86400000     # Token 有效期：24小时（毫秒）
